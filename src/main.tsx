@@ -4,6 +4,9 @@ import { StoreProvider, store } from '@/stores';
 import '@/i18n';
 import '@/styles/index.css';
 import App from '@/App';
+import { track } from '@/utils/track';
+
+track('open');
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

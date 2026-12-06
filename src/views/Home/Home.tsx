@@ -22,6 +22,7 @@ import {
 } from '../../utils/settingsUtils';
 import { MAX_TIMER_SECONDS, MAX_CLOCK_MINUTES } from '../../constants/timer';
 import { eventKey } from '@/utils/eventKey';
+import { track } from '@/utils/track';
 
 import { useTimerClock } from '../../hooks/useTimerClock';
 import { useEvenTimerSync } from '../../hooks/useEvenTimerSync';
@@ -105,6 +106,7 @@ const HomeView = () => {
     setIsRunning(false);
     setHasStarted(false);
     setMode(newMode);
+    if (newMode !== mode) track('switch_mode', { mode: newMode });
 
     if (newMode === Mode.Timer) {
       setSeconds(getSetting('timer') as number);
@@ -202,6 +204,7 @@ const HomeView = () => {
       setHasStarted(true);
     }
     setIsRunning(true);
+    track('start', { mode, resume: hasStarted, count_to: isCountToTimer });
 
     if (isCountToTimer) {
       // Refresh count to timer with new current time
@@ -210,12 +213,13 @@ const HomeView = () => {
       // reset to timer mode
       setIsCountToTimer(false);
     }
-  }, [hasStarted, isCountToTimer, resetCountToTimer, setIsRunning]);
+  }, [hasStarted, isCountToTimer, mode, resetCountToTimer, setIsRunning]);
 
   // Pause the timer
   const handlePause = useCallback(() => {
     setIsRunning(false);
-  }, [setIsRunning]);
+    track('pause', { mode });
+  }, [mode, setIsRunning]);
 
   // Reset the timer to initial value
   const handleReset = useCallback(() => {
@@ -230,6 +234,7 @@ const HomeView = () => {
     setIsRunning(false);
     setHasStarted(false);
     document.body.style.backgroundColor = ''; // reset flashed background
+    track('reset', { mode });
   }, [mode, timerInitial, setSeconds, setIsRunning]);
 
   // Mirror the time on Even glasses when embedded by ../timer-even. A tap on
@@ -412,6 +417,7 @@ const HomeView = () => {
     let flashInterval: number | undefined;
 
     if (mode === Mode.Timer && seconds <= 0.001 && isRunning) {
+      track('finish');
       const flashBackground = () => {
         document.body.style.backgroundColor =
           document.body.style.backgroundColor === 'lightgray'
